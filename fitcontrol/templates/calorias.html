@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Análisis Calórico – FitControl{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>🔥 Análisis Corporal</h1>
+  <div class="sub">Módulo complementario · Calcula tus necesidades calóricas diarias</div>
+</div>
+
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; align-items:start;">
+
+  <!-- FORMULARIO -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Ingresa tus datos</span>
+    </div>
+    <form method="POST" action="{{ url_for('calorias') }}">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Peso (kg)</label>
+          <input type="number" name="peso" class="form-control" step="0.1" required
+            value="{{ user.peso or '' }}" placeholder="75.0">
+        </div>
+        <div class="form-group">
+          <label>Estatura (cm)</label>
+          <input type="number" name="estatura" class="form-control" step="0.1" required
+            value="{{ user.estatura or '' }}" placeholder="175">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Edad</label>
+          <input type="number" name="edad" class="form-control" required
+            value="{{ user.edad or '' }}" placeholder="25">
+        </div>
+        <div class="form-group">
+          <label>Sexo</label>
+          <select name="sexo" class="form-control" required>
+            <option value="">– Seleccionar –</option>
+            <option value="M" {% if user.sexo=='M' %}selected{% endif %}>Masculino</option>
+            <option value="F" {% if user.sexo=='F' %}selected{% endif %}>Femenino</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Nivel de actividad física</label>
+        <select name="actividad" class="form-control" required>
+          <option value="">– Seleccionar –</option>
+          <option value="sedentario"  {% if user.actividad=='sedentario' %}selected{% endif %}>🪑 Sedentario (poco o nada de ejercicio)</option>
+          <option value="ligero"      {% if user.actividad=='ligero' %}selected{% endif %}>🚶 Ligero (1–3 días/semana)</option>
+          <option value="moderado"    {% if user.actividad=='moderado' %}selected{% endif %}>🏃 Moderado (3–5 días/semana)</option>
+          <option value="activo"      {% if user.actividad=='activo' %}selected{% endif %}>💪 Activo (6–7 días/semana)</option>
+          <option value="muy_activo"  {% if user.actividad=='muy_activo' %}selected{% endif %}>🏆 Muy activo (atleta profesional)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;font-size:1rem;">
+        🔥 Calcular calorías
+      </button>
+    </form>
+
+    <div style="margin-top:20px; padding:16px; background:var(--surface); border-radius:10px; border-left:3px solid var(--accent2);">
+      <p style="font-size:.8rem; color:var(--muted); line-height:1.7;">
+        <strong style="color:var(--accent2)">ℹ️ Metodología:</strong><br>
+        Usamos la ecuación de <strong>Harris-Benedict</strong> para calcular la Tasa Metabólica Basal (TMB),
+        multiplicada por tu factor de actividad física.
+      </p>
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  {% if resultado %}
+  <div>
+    <!-- IMC -->
+    <div class="card" style="margin-bottom:16px; border-color: {{ resultado.color }}40; position:relative; overflow:hidden;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:4px;background:{{ resultado.color }}"></div>
+      <div style="text-align:center; padding:8px 0 16px;">
+        <div style="font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;">Índice de Masa Corporal</div>
+        <div style="font-family:'Bebas Neue',cursive;font-size:4rem;color:{{ resultado.color }};line-height:1;">{{ resultado.imc }}</div>
+        <div style="font-size:.85rem; color:var(--muted); margin-top:6px;">
+          {% if resultado.estado == 'bajo_peso' %}Bajo peso
+          {% elif resultado.estado == 'normal' %}Peso normal ✅
+          {% elif resultado.estado == 'sobrepeso' %}Sobrepeso
+          {% else %}Obesidad
+          {% endif %}
+        </div>
+      </div>
+      <div style="background:{{ resultado.color }}18; border-radius:8px; padding:14px; text-align:center;">
+        <p style="font-size:.9rem;">{{ resultado.mensaje }}</p>
+      </div>
+    </div>
+
+    <!-- CALORÍAS -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <span class="card-title">Calorías diarias</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; text-align:center;">
+        <div style="background:var(--surface);border-radius:10px;padding:16px;">
+          <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;">TMB Base</div>
+          <div style="font-family:'Bebas Neue',cursive;font-size:1.8rem;color:var(--muted);">{{ resultado.tmb }}</div>
+          <div style="font-size:.7rem;color:var(--muted)">kcal/día</div>
+        </div>
+        <div style="background:rgba(232,255,71,.08);border:1px solid rgba(232,255,71,.3);border-radius:10px;padding:16px;">
+          <div style="font-size:.7rem;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;">Mantenimiento</div>
+          <div style="font-family:'Bebas Neue',cursive;font-size:2.2rem;color:var(--accent);">{{ resultado.calorias }}</div>
+          <div style="font-size:.7rem;color:var(--muted)">kcal/día</div>
+        </div>
+        <div style="background:var(--surface);border-radius:10px;padding:16px;">
+          <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;">+ Actividad</div>
+          <div style="font-family:'Bebas Neue',cursive;font-size:1.8rem;color:var(--accent2);">×</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OBJETIVOS -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Objetivos</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;
+          background:rgba(255,71,87,.08);border:1px solid rgba(255,71,87,.2);border-radius:8px;padding:14px 18px;">
+          <div>
+            <div style="font-weight:600;">🔻 Bajar peso</div>
+            <div style="font-size:.78rem;color:var(--muted);">Déficit calórico (-500 kcal)</div>
+          </div>
+          <div style="font-family:'Bebas Neue',cursive;font-size:1.6rem;color:var(--danger)">{{ resultado.deficit }}</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;
+          background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.2);border-radius:8px;padding:14px 18px;">
+          <div>
+            <div style="font-weight:600;">🔺 Ganar músculo</div>
+            <div style="font-size:.78rem;color:var(--muted);">Superávit calórico (+300 kcal)</div>
+          </div>
+          <div style="font-family:'Bebas Neue',cursive;font-size:1.6rem;color:var(--success)">{{ resultado.superavit }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- PLACEHOLDER -->
+  <div class="card" style="text-align:center; padding:60px 24px;">
+    <div style="font-size:4rem; margin-bottom:16px;">🔥</div>
+    <h3 style="margin-bottom:10px;">Completa el formulario</h3>
+    <p style="color:var(--muted); font-size:.9rem; max-width:280px; margin:0 auto;">
+      Ingresa tus datos y calcula tus necesidades calóricas diarias según tu nivel de actividad.
+    </p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

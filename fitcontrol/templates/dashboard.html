@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – FitControl{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <div class="sub">Bienvenido de vuelta, {{ session['nombre'] }} 💪</div>
+</div>
+
+<!-- STATS -->
+<div class="stats-grid">
+  <div class="stat-card accent">
+    <div class="icon">🏋️</div>
+    <div class="value">{{ total_rutinas }}</div>
+    <div class="label">Rutinas activas</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="icon">💪</div>
+    <div class="value">{{ total_ejercicios }}</div>
+    <div class="label">Ejercicios registrados</div>
+  </div>
+  <div class="stat-card green">
+    <div class="icon">⚖️</div>
+    <div class="value">{{ ultimo_progreso.peso if ultimo_progreso else '–' }} <span style="font-size:1rem">kg</span></div>
+    <div class="label">Último peso registrado</div>
+  </div>
+  <div class="stat-card orange">
+    <div class="icon">📅</div>
+    <div class="value">{{ historial|length }}</div>
+    <div class="label">Registros de progreso</div>
+  </div>
+</div>
+
+<!-- HISTORIAL + ACCESOS RAPIDOS -->
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Historial de peso</span>
+      <a href="{{ url_for('progreso') }}" class="btn btn-outline btn-sm">Ver todo</a>
+    </div>
+    {% if historial %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fecha</th><th>Peso (kg)</th></tr></thead>
+          <tbody>
+            {% for h in historial %}
+            <tr>
+              <td style="color:var(--muted); font-size:.82rem">{{ h.fecha[:10] }}</td>
+              <td><strong>{{ h.peso }}</strong></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color:var(--muted); font-size:.9rem">Aún no hay registros de progreso.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Accesos rápidos</span>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <a href="{{ url_for('rutinas') }}" class="btn btn-outline" style="justify-content:center">
+        🏋️ Gestionar rutinas
+      </a>
+      <a href="{{ url_for('progreso') }}" class="btn btn-outline" style="justify-content:center">
+        📈 Registrar progreso
+      </a>
+      <a href="{{ url_for('calorias') }}" class="btn btn-outline" style="justify-content:center">
+        🔥 Calcular calorías
+      </a>
+      <a href="{{ url_for('perfil') }}" class="btn btn-outline" style="justify-content:center">
+        👤 Editar perfil
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

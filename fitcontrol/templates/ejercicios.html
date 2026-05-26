@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Ejercicios – {{ rutina.nombre }} – FitControl{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+  <div>
+    <div style="font-size:.8rem;color:var(--muted);margin-bottom:4px;">
+      <a href="{{ url_for('rutinas') }}" style="color:var(--muted)">← Rutinas</a>
+    </div>
+    <h1>{{ rutina.nombre }}</h1>
+    <div class="sub">{{ rutina.descripcion or 'Sin descripción' }}</div>
+  </div>
+  <button class="btn btn-primary" onclick="document.getElementById('modal-agregar').classList.add('open')">
+    + Agregar ejercicio
+  </button>
+</div>
+
+{% if ejercicios %}
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ejercicio</th>
+            <th>Series</th>
+            <th>Reps</th>
+            <th>Peso (kg)</th>
+            <th>Notas</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in ejercicios %}
+          <tr>
+            <td><strong>{{ e.nombre }}</strong></td>
+            <td><span class="badge badge-yellow">{{ e.series }}</span></td>
+            <td>{{ e.repeticiones }}</td>
+            <td>{{ e.peso_kg or '–' }}</td>
+            <td style="color:var(--muted);font-size:.82rem">{{ e.notas or '–' }}</td>
+            <td>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-outline btn-sm"
+                  onclick="openEditEj({{ e.id_ejercicio }},'{{ e.nombre }}',{{ e.series or 0 }},{{ e.repeticiones or 0 }},{{ e.peso_kg or 0 }},'{{ e.notas or '' }}')">
+                  ✏️
+                </button>
+                <a href="{{ url_for('eliminar_ejercicio', id=e.id_ejercicio, id_rutina=rutina.id_rutina) }}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('¿Eliminar este ejercicio?')">🗑️</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card" style="text-align:center; padding:48px;">
+    <div style="font-size:3rem; margin-bottom:12px;">💪</div>
+    <h3 style="margin-bottom:8px;">Sin ejercicios todavía</h3>
+    <p style="color:var(--muted); margin-bottom:20px;">Agrega el primer ejercicio a esta rutina</p>
+    <button class="btn btn-primary" onclick="document.getElementById('modal-agregar').classList.add('open')">
+      + Agregar ejercicio
+    </button>
+  </div>
+{% endif %}
+
+<!-- MODAL AGREGAR -->
+<div class="modal-overlay" id="modal-agregar">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Nuevo Ejercicio</span>
+      <button class="modal-close" onclick="document.getElementById('modal-agregar').classList.remove('open')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('agregar_ejercicio', id_rutina=rutina.id_rutina) }}">
+      <div class="form-group">
+        <label>Nombre del ejercicio</label>
+        <input type="text" name="nombre" class="form-control" placeholder="Ej: Press de banca" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Series</label>
+          <input type="number" name="series" class="form-control" value="3" min="1">
+        </div>
+        <div class="form-group">
+          <label>Repeticiones</label>
+          <input type="number" name="repeticiones" class="form-control" value="10" min="1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Peso (kg) – opcional</label>
+        <input type="number" name="peso_kg" class="form-control" step="0.5" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Notas</label>
+        <input type="text" name="notas" class="form-control" placeholder="Observaciones...">
+      </div>
+      <div style="display:flex; gap:12px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline"
+          onclick="document.getElementById('modal-agregar').classList.remove('open')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Agregar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" id="modal-editar-ej">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Editar Ejercicio</span>
+      <button class="modal-close" onclick="document.getElementById('modal-editar-ej').classList.remove('open')">✕</button>
+    </div>
+    <form method="POST" id="form-editar-ej">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" name="nombre" id="ej-nombre" class="form-control" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Series</label>
+          <input type="number" name="series" id="ej-series" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Repeticiones</label>
+          <input type="number" name="repeticiones" id="ej-reps" class="form-control">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Peso (kg)</label>
+        <input type="number" name="peso_kg" id="ej-peso" class="form-control" step="0.5">
+      </div>
+      <div class="form-group">
+        <label>Notas</label>
+        <input type="text" name="notas" id="ej-notas" class="form-control">
+      </div>
+      <div style="display:flex; gap:12px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline"
+          onclick="document.getElementById('modal-editar-ej').classList.remove('open')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openEditEj(id, nombre, series, reps, peso, notas) {
+  document.getElementById('ej-nombre').value = nombre;
+  document.getElementById('ej-series').value = series;
+  document.getElementById('ej-reps').value = reps;
+  document.getElementById('ej-peso').value = peso;
+  document.getElementById('ej-notas').value = notas;
+  document.getElementById('form-editar-ej').action = '/ejercicios/editar/' + id + '/{{ rutina.id_rutina }}';
+  document.getElementById('modal-editar-ej').classList.add('open');
+}
+</script>
+{% endblock %}

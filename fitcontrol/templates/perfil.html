@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Mi Perfil – FitControl{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Mi Perfil</h1>
+  <div class="sub">Actualiza tu información personal</div>
+</div>
+
+<div style="display:grid; grid-template-columns: 1fr 1.5fr; gap:20px; align-items:start;">
+
+  <!-- TARJETA USUARIO -->
+  <div class="card" style="text-align:center; padding:36px 24px;">
+    <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));
+      display:flex;align-items:center;justify-content:center;margin:0 auto 16px;
+      font-family:'Bebas Neue',cursive;font-size:2.2rem;color:var(--bg);">
+      {{ user.nombre[0]|upper }}
+    </div>
+    <h2 style="font-size:1.6rem; margin-bottom:4px;">{{ user.nombre }}</h2>
+    <p style="color:var(--muted); font-size:.85rem; margin-bottom:20px;">{{ user.correo }}</p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; text-align:left;">
+      {% if user.peso %}
+      <div style="background:var(--surface);border-radius:8px;padding:12px;">
+        <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;">Peso</div>
+        <div style="font-size:1.2rem;font-weight:700;color:var(--accent)">{{ user.peso }} kg</div>
+      </div>
+      {% endif %}
+      {% if user.estatura %}
+      <div style="background:var(--surface);border-radius:8px;padding:12px;">
+        <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;">Estatura</div>
+        <div style="font-size:1.2rem;font-weight:700;color:var(--accent2)">{{ user.estatura }} cm</div>
+      </div>
+      {% endif %}
+      {% if user.edad %}
+      <div style="background:var(--surface);border-radius:8px;padding:12px;">
+        <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;">Edad</div>
+        <div style="font-size:1.2rem;font-weight:700;color:var(--text)">{{ user.edad }} años</div>
+      </div>
+      {% endif %}
+      {% if user.sexo %}
+      <div style="background:var(--surface);border-radius:8px;padding:12px;">
+        <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;">Sexo</div>
+        <div style="font-size:1.2rem;font-weight:700;color:var(--text)">{{ 'Masculino' if user.sexo=='M' else 'Femenino' }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if user.peso and user.estatura %}
+      {% set imc = (user.peso / ((user.estatura/100)**2))|round(1) %}
+      <div style="margin-top:16px;padding:12px;background:var(--surface);border-radius:8px;">
+        <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;">IMC estimado</div>
+        <div style="font-size:1.6rem;font-weight:700;color:var(--accent)">{{ imc }}</div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- FORMULARIO -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Editar información</span>
+    </div>
+    <form method="POST" action="{{ url_for('perfil') }}">
+      <div class="form-group">
+        <label>Nombre completo</label>
+        <input type="text" name="nombre" class="form-control" value="{{ user.nombre }}" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Peso (kg)</label>
+          <input type="number" name="peso" class="form-control" step="0.1" value="{{ user.peso or '' }}" placeholder="75.0">
+        </div>
+        <div class="form-group">
+          <label>Estatura (cm)</label>
+          <input type="number" name="estatura" class="form-control" step="0.1" value="{{ user.estatura or '' }}" placeholder="175">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Edad</label>
+          <input type="number" name="edad" class="form-control" value="{{ user.edad or '' }}" placeholder="25">
+        </div>
+        <div class="form-group">
+          <label>Sexo</label>
+          <select name="sexo" class="form-control">
+            <option value="">– Seleccionar –</option>
+            <option value="M" {% if user.sexo=='M' %}selected{% endif %}>Masculino</option>
+            <option value="F" {% if user.sexo=='F' %}selected{% endif %}>Femenino</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Nivel de actividad</label>
+        <select name="actividad" class="form-control">
+          <option value="">– Seleccionar –</option>
+          <option value="sedentario"  {% if user.actividad=='sedentario' %}selected{% endif %}>Sedentario (poco o nada de ejercicio)</option>
+          <option value="ligero"      {% if user.actividad=='ligero' %}selected{% endif %}>Ligero (1–3 días/semana)</option>
+          <option value="moderado"    {% if user.actividad=='moderado' %}selected{% endif %}>Moderado (3–5 días/semana)</option>
+          <option value="activo"      {% if user.actividad=='activo' %}selected{% endif %}>Activo (6–7 días/semana)</option>
+          <option value="muy_activo"  {% if user.actividad=='muy_activo' %}selected{% endif %}>Muy activo (atleta profesional)</option>
+        </select>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:12px;">
+        <a href="{{ url_for('calorias') }}" class="btn btn-outline">🔥 Calcular calorías</a>
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Progreso – FitControl{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+  <div>
+    <h1>Progreso Físico</h1>
+    <div class="sub">Registra y monitorea tu evolución</div>
+  </div>
+  <button class="btn btn-primary" onclick="document.getElementById('modal-registrar').classList.add('open')">
+    + Registrar peso
+  </button>
+</div>
+
+{% if historial %}
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Historial de peso</span>
+      <span style="font-size:.82rem; color:var(--muted)">{{ historial|length }} registro(s)</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fecha</th>
+            <th>Peso (kg)</th>
+            <th>Observación</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in historial %}
+          <tr>
+            <td style="color:var(--muted); font-size:.82rem">{{ loop.index }}</td>
+            <td style="color:var(--muted); font-size:.85rem">{{ p.fecha[:16] }}</td>
+            <td>
+              <strong style="font-size:1.05rem">{{ p.peso }}</strong>
+              <span style="color:var(--muted); font-size:.75rem"> kg</span>
+            </td>
+            <td style="color:var(--muted); font-size:.85rem">{{ p.observacion or '–' }}</td>
+            <td>
+              <a href="{{ url_for('eliminar_progreso', id=p.id_progreso) }}"
+                 class="btn btn-danger btn-sm"
+                 onclick="return confirm('¿Eliminar este registro?')">🗑️</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card" style="text-align:center; padding:48px;">
+    <div style="font-size:3rem; margin-bottom:12px;">📈</div>
+    <h3 style="margin-bottom:8px;">Sin registros de progreso</h3>
+    <p style="color:var(--muted); margin-bottom:20px;">Empieza a registrar tu peso hoy</p>
+    <button class="btn btn-primary" onclick="document.getElementById('modal-registrar').classList.add('open')">
+      + Registrar peso
+    </button>
+  </div>
+{% endif %}
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-registrar">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Registrar Peso</span>
+      <button class="modal-close" onclick="document.getElementById('modal-registrar').classList.remove('open')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('registrar_progreso') }}">
+      <div class="form-group">
+        <label>Peso actual (kg)</label>
+        <input type="number" name="peso" class="form-control" step="0.1" placeholder="75.5" required>
+      </div>
+      <div class="form-group">
+        <label>Observación (opcional)</label>
+        <textarea name="observacion" class="form-control" rows="3"
+          placeholder="Ej: Después de semana de cardio, me siento con más energía..."></textarea>
+      </div>
+      <div style="display:flex; gap:12px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline"
+          onclick="document.getElementById('modal-registrar').classList.remove('open')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Registrar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
